@@ -6,7 +6,7 @@
   <a href="https://www.nextflow.io/"><img alt="Nextflow" src="https://img.shields.io/badge/Nextflow-DSL2-23aa62"></a>
   <img alt="Pipeline status" src="https://img.shields.io/badge/status-development-orange">
   <img alt="Container support" src="https://img.shields.io/badge/profiles-docker%20%7C%20conda%20%7C%20singularity%20%7C%20apptainer-blue">
-  <img alt="License" src="https://img.shields.io/badge/license-TBD-lightgrey">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
 # ChikScan
