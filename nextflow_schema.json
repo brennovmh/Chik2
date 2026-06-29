@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/brennovmh/ChikScan/main/nextflow_schema.json",
+  "title": "ChikScan pipeline parameters",
+  "description": "Nextflow pipeline for chikungunya virus sequencing analysis",
+  "type": "object",
+  "$defs": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string",
+          "format": "file-path",
+          "description": "CSV samplesheet with sample, fastq_1, fastq_2 columns."
+        },
+        "outdir": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Output directory."
+        },
+        "reference_fasta": {
+          "type": "string",
+          "format": "file-path",
+          "description": "FASTA reference panel used by downstream CHIKV modules. Defaults to the bundled NC_004162.2 reference."
+        },
+        "reference_gff": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional GFF annotation for reference panel records. Defaults to the bundled NC_004162.2 annotation."
+        },
+        "genotype_references": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional curated FASTA for nearest-reference genotype assignment. Defaults to the bundled curated CHIKV genotype reference panel."
+        },
+        "phylogeny_references": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Optional curated FASTA used as the reference dataset in batch phylogeny. Defaults to the bundled CHIKV phylogeny dataset, including the vaccine-source reference."
+        }
+      },
+      "required": ["input", "outdir"]
+    },
+    "skip_options": {
+      "title": "Process skipping options",
+      "type": "object",
+      "properties": {
+        "skip_fastqc": {
+          "type": "boolean",
+          "description": "Skip FastQC."
+        },
+        "skip_fastp": {
+          "type": "boolean",
+          "description": "Skip fastp trimming."
+        },
+        "skip_multiqc": {
+          "type": "boolean",
+          "description": "Skip MultiQC."
+        },
+        "skip_reference_prep": {
+          "type": "boolean",
+          "description": "Skip reference panel validation."
+        },
+        "skip_alignment": {
+          "type": "boolean",
+          "description": "Skip BWA-MEM alignment and BAM processing."
+        },
+        "skip_coverage": {
+          "type": "boolean",
+          "description": "Skip per-base depth and coverage summary."
+        },
+        "skip_consensus": {
+          "type": "boolean",
+          "description": "Skip variant calling and consensus FASTA generation."
+        },
+        "skip_genotyping": {
+          "type": "boolean",
+          "description": "Skip nearest-reference genotype/lineage assignment."
+        },
+        "skip_phylogeny": {
+          "type": "boolean",
+          "description": "Skip batch consensus distance tree generation."
+        },
+        "skip_report": {
+          "type": "boolean",
+          "description": "Skip final batch HTML/PDF report generation."
+        },
+        "min_consensus_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minimum depth required to keep a consensus base unmasked."
+        },
+        "min_phylogeny_depth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum mean depth of coverage required for a sample consensus to be included in the batch phylogeny."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/input_output_options"
+    },
+    {
+      "$ref": "#/$defs/skip_options"
+    }
+  ]
+}

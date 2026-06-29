@@ -1,0 +1,98 @@
+%%metro title: ChikScan
+%%metro style: light
+%%metro logo: assets/report/chikscan_logo.png
+%%metro line: main | Core CHIKV analysis | #1b9e77
+%%metro line: qc | Read QC | #2b6cb0
+%%metro line: reference | Reference panel | #b7791f
+%%metro line: variants | Variants | #c53030
+%%metro line: interpretation | Interpretation | #6b46c1
+%%metro line: reporting | Reporting | #434190
+%%metro legend: br
+
+graph LR
+
+subgraph input [Input]
+    samplesheet[Samplesheet]
+    reads[FASTQ reads]
+    references[CHIKV references]
+end
+
+subgraph setup [Setup and QC]
+    validate_samplesheet[Validate samplesheet]
+    merge_fastq[Merge lanes]
+    fastqc_pre[FastQC raw]
+    fastp[fastp trim/filter]
+    fastqc_post[FastQC trimmed]
+    multiqc[MultiQC]
+    validate_reference[Validate reference panel]
+    validate_genotype[Validate genotype references]
+end
+
+subgraph mapping [Mapping]
+    select_reference[Select best reference]
+    bwa[BWA-MEM]
+    bam_stats[Sorted BAM + stats]
+end
+
+subgraph coverage [Coverage and consensus]
+    depth[Per-base depth]
+    gene_coverage[Gene/domain coverage]
+    consensus_fasta[Masked consensus]
+end
+
+subgraph variants [Variants]
+    variant_table[Nucleotide variants]
+    aa_mutations[Amino-acid mutations]
+end
+
+subgraph interpretation [Interpretation]
+    genotype[Genotype/source call]
+    phylogeny[Batch phylogeny]
+end
+
+subgraph reports [Reports]
+    sample_summary[Sample summary]
+    batch_summary[Batch summary]
+    final_report[HTML/PDF report]
+    outputs[Results directory]
+end
+
+samplesheet -->|main| validate_samplesheet
+reads -->|main| validate_samplesheet
+validate_samplesheet -->|main| merge_fastq
+merge_fastq -->|main| fastp
+fastp -->|main| select_reference
+select_reference -->|main| bwa
+bwa -->|main| bam_stats
+bam_stats -->|main| depth
+depth -->|main| consensus_fasta
+consensus_fasta -->|main| genotype
+genotype -->|main| phylogeny
+phylogeny -->|main| final_report
+final_report -->|main| outputs
+
+reads -->|qc| fastqc_pre
+merge_fastq -->|qc| fastqc_pre
+fastqc_pre -->|qc| fastp
+fastp -->|qc| fastqc_post
+fastqc_post -->|qc| multiqc
+multiqc -->|qc| outputs
+
+references -->|reference| validate_reference
+references -->|reference| validate_genotype
+validate_reference -->|reference| select_reference
+
+consensus_fasta -->|variants| variant_table
+variant_table -->|variants| aa_mutations
+aa_mutations -->|variants| sample_summary
+
+consensus_fasta -->|interpretation| genotype
+consensus_fasta -->|interpretation| phylogeny
+phylogeny -->|interpretation| final_report
+
+depth -->|reporting| gene_coverage
+gene_coverage -->|reporting| sample_summary
+consensus_fasta -->|reporting| sample_summary
+sample_summary -->|reporting| batch_summary
+batch_summary -->|reporting| final_report
+final_report -->|reporting| outputs
