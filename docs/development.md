@@ -58,10 +58,4 @@ nextflow run . \
 This test exercises the core analysis path from bundled FASTQ fixtures through
 alignment, coverage, consensus, variants, genotyping, phylogeny, sample
 summary, batch summary, and final reports. It intentionally skips FastQC,
-fastp, and MultiQC so CI stays focused on CHIKV-specific pipeline behavior.
-
-## CI Scope
-
-The GitHub Actions workflow runs the same lightweight Python checks and focused
-Docker smoke test on pushes, pull requests, and manual dispatch. A full
-end-to-end run without skips should still be used before tagging releases.
+fastp, and MultiQC.
