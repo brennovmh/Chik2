@@ -13,18 +13,22 @@ process MERGE_FASTQ {
 
     script:
     def paired = meta.single_end ? false : true
-    def readNumber = { read ->
-        def matcher = read.name =~ /.*(?:^|[._-])R?([12])(?:[._-][0-9]+)?\.f(?:ast)?q\.gz$/
-        matcher ? matcher[0][1] : null
+
+    def r1 = reads.findAll { read ->
+        read.name =~ /.*(?:^|[._-])R?1(?:[._-][0-9]+)?\.f(?:ast)?q\.gz$/
     }
-    def r1 = reads.findAll { readNumber(it) == '1' }
-    def r2 = reads.findAll { readNumber(it) == '2' }
+
+    def r2 = reads.findAll { read ->
+        read.name =~ /.*(?:^|[._-])R?2(?:[._-][0-9]+)?\.f(?:ast)?q\.gz$/
+    }
+
     def single = reads
 
     if (paired) {
         if (!r1 || !r2) {
             error "Could not identify paired FASTQ files for sample ${meta.id}"
         }
+
         """
         cat ${r1.join(' ')} > ${meta.id}_merged_R1.fastq.gz
         cat ${r2.join(' ')} > ${meta.id}_merged_R2.fastq.gz
