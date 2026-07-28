@@ -1,8 +1,10 @@
 process MERGE_FASTQ {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_low'
 
-    publishDir "${params.outdir}/${meta.id}/fastq", mode: params.publish_dir_mode, pattern: "*.fastq.gz"
+    publishDir { "${params.outdir}/${meta.id}/fastq" },
+        mode: params.publish_dir_mode,
+        pattern: "*.fastq.gz"
 
     input:
     tuple val(meta), path(reads)
